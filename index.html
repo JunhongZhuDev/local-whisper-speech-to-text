@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Speech to Text (Local Whisper)</title>
+</head>
+<body>
+    <h2>Upload Audio (.wav, .mp3)</h2>
+    <input type="file" id="fileInput" accept=".wav,.mp3,.m4a,.ogg">
+    <button onclick="upload()">Upload</button>
+
+    <h3>Transcript:</h3>
+    <pre id="result"></pre>
+    <a id="downloadLink" style="display:none">Download Transcript</a>
+
+    <script>
+    async function upload() {
+        const file = document.getElementById("fileInput").files[0];
+        if (!file) {
+            alert("Please select a file");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const res = await fetch("http://127.0.0.1:8000/upload/", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+            console.log(data);
+
+            if (data.transcript) {
+                document.getElementById("result").innerText = data.transcript;
+
+                // Enable download link
+                const link = document.getElementById("downloadLink");
+                link.style.display = "inline";
+                link.href = "data:text/plain;charset=utf-8," + encodeURIComponent(data.transcript);
+                link.download = "transcript.txt";
+                link.innerText = "Download Transcript";
+            } else if (data.error) {
+                document.getElementById("result").innerText = "Error: " + data.error;
+            }
+        } catch (err) {
+            document.getElementById("result").innerText = "Fetch error: " + err;
+        }
+    }
+    </script>
+</body>
+</html>
